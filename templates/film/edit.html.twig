@@ -1,0 +1,198 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Film | Cinéma Pro{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center fade-in">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-5 mb-2">
+                        <i class="fas fa-edit text-warning me-2"></i>
+                        Modifier le Film
+                    </h1>
+                    <p class="text-muted">
+                        Modifiez les informations de "{{ film.nomFilm }}"
+                    </p>
+                </div>
+                <div class="action-buttons">
+                    <a href="{{ path('acteur_show', {'id': film.id}) }}" class="btn btn-info">
+                        <i class="fas fa-user-friends me-2"></i> Voir Acteurs
+                    </a>
+                    <a href="{{ path('film_all') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Retour
+                    </a>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-film me-2"></i> Modifier les informations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    
+                    <div class="row g-3">
+                        <!-- Nom du Film -->
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                {{ form_widget(form.nomFilm, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.nomFilm) }}
+                                <div class="invalid-feedback">
+                                    Veuillez saisir le nom du film.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload Image -->
+<div class="col-md-12">
+    <div class="form-group">
+        {{ form_label(form.imageFile) }}
+        {{ form_widget(form.imageFile, {
+            'attr': {
+                'class': 'form-control',
+                'accept': 'image/*'
+            }
+        }) }}
+        <small class="form-text text-muted">
+            <i class="fas fa-info-circle me-1"></i>
+            Laissez vide pour conserver l'image actuelle. Formats acceptés: JPEG, PNG, JPG, GIF, WebP (max 2MB)
+        </small>
+        <div class="invalid-feedback">
+            {{ form_errors(form.imageFile) }}
+        </div>
+    </div>
+</div>
+
+<!-- Current Image Preview -->
+{% if film.image %}
+<div class="col-md-12">
+    <div class="card mt-3">
+        <div class="card-body">
+            <h6 class="mb-3">
+                <i class="fas fa-image me-2 text-info"></i>
+                Image actuelle
+            </h6>
+            <div class="text-center">
+              <img src="{{ asset('uploads/films/' ~ film.imageFilename) }}" class="img-fluid rounded" alt="{{ film.nomFilm }}" sstyle="height: 200px; width: 100%; object-fit: cover;">
+                <p class="text-muted mb-0">
+                    <small>Image actuellement utilisée pour ce film</small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+                        <!-- Date et Genre -->
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(form.date, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.date) }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(form.genre, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.genre) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Info -->
+                    <div class="card mt-4 bg-light">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-2">
+                                        <i class="fas fa-info-circle me-2 text-info"></i>
+                                        Informations actuelles
+                                    </h6>
+                                    <ul class="list-unstyled">
+                                        <li class="mb-1">
+                                            <strong>ID :</strong> {{ film.id }}
+                                        </li>
+                                        <li class="mb-1">
+                                            <strong>Acteurs :</strong> {{ film.acteurs|length }}
+                                        </li>
+                                        <li>
+                                            <strong>Créé le :</strong> 
+                                            {{ film.date ? film.date|date('d/m/Y H:i') : 'N/A' }}
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-2">
+                                        <i class="fas fa-history me-2 text-warning"></i>
+                                        Dernière modification
+                                    </h6>
+                                    <p class="mb-0 text-muted">
+                                        Les modifications seront appliquées immédiatement après validation.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <div>
+                            <a href="{{ path('film_delete', {'id': film.id}) }}" 
+                               class="btn btn-outline-danger"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer définitivement ce film ?');">
+                                <i class="fas fa-trash me-2"></i> Supprimer
+                            </a>
+                        </div>
+                        <div>
+                            <a href="{{ path('film_all') }}" class="btn btn-outline-secondary me-3">
+                                <i class="fas fa-times me-2"></i> Annuler
+                            </a>
+                            {{ form_widget(form.Valider, {
+                                'attr': {
+                                    'class': 'btn btn-warning btn-lg px-4'
+                                }
+                            }) }}
+                        </div>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            
+            // Form validation
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    </script>
+{% endblock %}

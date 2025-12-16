@@ -1,0 +1,223 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tous les Films | Cinéma Pro{% endblock %}
+
+{% block body %}
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+        <div>
+            <h1 class="display-5 mb-2">
+                <i class="fas fa-film text-primary me-2"></i>
+                Collection de Films
+            </h1>
+            <p class="text-muted">
+                Gérez votre bibliothèque de films et leurs acteurs
+            </p>
+        </div>
+        <a href="{{ path('film_add') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus-circle me-2"></i> Nouveau Film
+        </a>
+    </div>
+
+    <!-- Search/Filter Bar -->
+    <div class="card mb-4 fade-in">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Rechercher un film..." id="searchInput">
+                        <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            
+            </div>
+        </div>
+    </div>
+
+    <!-- Films Grid -->
+    {% if films|length > 0 %}
+        <div class="row" id="filmsGrid">
+            {% for film in films %}
+                <div class="col-lg-4 col-md-6 mb-4 fade-in film-card-item" 
+                     data-title="{{ film.nomFilm|lower }}"
+                     data-genre="{{ film.genre }}">
+                    <div class="card film-card h-100">
+                        <div class="position-relative">
+                                   
+                            <!-- MODIFICATION IMPORTANTE ICI -->
+                            {% if film.image %}                             
+                                <img src="{{ asset('uploads/films/' ~ film.imageFilename) }}" 
+                                     class="card-img-top" 
+                                     alt="{{ film.nomFilm }}" 
+                                     style="height: 250px; width: 100%; object-fit: cover;"
+                                     >
+                            {% endif %}
+                            <div class="position-absolute top-0 end-0 m-3">
+                                <span class="badge bg-{{ film.genre == 'Action' ? 'danger' : (film.genre == 'Drame' ? 'info' : (film.genre == 'Comédie' ? 'warning' : (film.genre == 'Science-Fiction' ? 'primary' : (film.genre == 'Thriller' ? 'dark' : 'secondary')))) }} fs-6">
+                                    {{ film.genre }}
+                                </span>
+                            </div>
+                            <div class="position-absolute bottom-0 start-0 m-3">
+                                <span class="badge bg-light text-dark">
+                                    <i class="fas fa-users me-1"></i> {{ film.acteurs|length }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="film-title">{{ film.nomFilm }}</h5>
+                            <div class="film-meta mb-3">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="far fa-calendar text-muted me-2"></i>
+                                    <span>{{ film.date|date('d/m/Y') }}</span>
+                                </div>
+                              
+                            </div>
+                            <div class="mt-auto">
+                                <div class="d-grid gap-2 d-md-flex action-buttons">
+                                    <a href="{{ path('acteur_show', {'id': film.id}) }}" class="btn btn-info flex-grow-1">
+                                        <i class="fas fa-user-friends me-1"></i> Acteurs
+                                    </a>
+                                    <a href="{{ path('film_edit', {'id': film.id}) }}" 
+                                       class="btn btn-warning" 
+                                       data-bs-toggle="tooltip" 
+                                       title="Modifier ce film">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                   
+                                    <a href="{{ path('film_delete', {'id': film.id}) }}" 
+                                       class="btn btn-danger"
+                                       data-bs-toggle="tooltip"
+                                       title="Supprimer ce film"
+                                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer le film \"{{ film.nomFilm }}\" ? Cette action est irréversible.');">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-top-0 pt-0">
+                           
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="card fade-in">
+            <div class="card-body text-center py-5">
+                <div class="display-1 text-muted mb-4">
+                    <i class="fas fa-film"></i>
+                </div>
+                <h3 class="mb-3">Aucun film dans la collection</h3>
+                <p class="text-muted mb-4">
+                    Commencez par enrichir votre bibliothèque cinématographique
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ path('film_add') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus-circle me-2"></i> Ajouter mon premier film
+                    </a>
+                    <button class="btn btn-outline-secondary btn-lg" onclick="addDemoData()">
+                        <i class="fas fa-magic me-2"></i> Données de démo
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const clearSearch = document.getElementById('clearSearch');
+    const filmCards = document.querySelectorAll('.film-card-item');
+
+    function normalizeText(text) {
+        return text
+            .toLowerCase()
+            .normalize("NFD") // Décompose les caractères accentués
+            .replace(/[\u0300-\u036f]/g, "") // Supprime les diacritiques
+            .replace(/[^a-z0-9\s]/g, ""); // Supprime les caractères spéciaux (optionnel)
+    }
+
+    function filterFilms() {
+        const searchTerm = normalizeText(searchInput.value);
+        
+        filmCards.forEach(card => {
+            const title = card.dataset.title; // Déjà en minuscules dans l'HTML
+            const normalizedTitle = normalizeText(title);
+            
+            // Vérifie si le terme de recherche est contenu dans le titre
+            const matchesSearch = normalizedTitle.includes(searchTerm);
+            
+            // Affiche ou masque la carte
+            card.style.display = matchesSearch ? 'block' : 'none';
+            
+            // Ajoute/supprime l'animation
+            if (matchesSearch) {
+                card.classList.add('fade-in');
+            } else {
+                card.classList.remove('fade-in');
+            }
+        });
+    }
+
+    // Écouteurs d'événements
+    searchInput.addEventListener('input', filterFilms);
+    
+    clearSearch.addEventListener('click', function() {
+        searchInput.value = '';
+        filterFilms();
+        searchInput.focus();
+    });
+
+    // Initialisation
+    filterFilms(); // Pour afficher tous les films au chargement
+    
+    // Ajout du délai d'animation pour chaque carte
+    filmCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+    });
+
+    // Initialisation des tooltips Bootstrap
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+    </script>
+    
+    <style>
+        .film-card-item {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card-footer a {
+            color: #6c757d;
+            transition: color 0.3s ease;
+        }
+        
+        .card-footer a:hover {
+            color: var(--accent-color);
+        }
+        
+        .bg-gradient {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+    </style>
+{% endblock %}

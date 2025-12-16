@@ -1,0 +1,174 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Acteur | Cinéma Pro{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center fade-in">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-5 mb-2">
+                        <i class="fas fa-user-edit text-warning me-2"></i>
+                        Modifier l'Acteur
+                    </h1>
+                    <p class="text-muted">
+                        Modifiez les informations de "{{ acteur.nomActeur }}"
+                    </p>
+                </div>
+                <div class="action-buttons">
+                    <a href="{{ path('acteur_show', {'id': acteur.film.id}) }}" class="btn btn-info">
+                        <i class="fas fa-film me-2"></i> Retour au film
+                    </a>
+                    <a href="{{ path('film_all') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Films
+                    </a>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-cog me-2"></i> Modifier les informations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    
+                    <div class="row g-3">
+                        <!-- Nom de l'Acteur -->
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                {{ form_widget(form.nomActeur, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.nomActeur) }}
+                                <div class="invalid-feedback">
+                                    Veuillez saisir le nom de l'acteur.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nationalité et Âge -->
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(form.nationalite, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.nationalite) }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(form.age, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.age) }}
+                            </div>
+                        </div>
+
+                        <!-- Film associé -->
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                {{ form_widget(form.film, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.film) }}
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Vous pouvez changer le film associé à cet acteur
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Info -->
+                    <div class="card mt-4 bg-light">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-2">
+                                        <i class="fas fa-info-circle me-2 text-info"></i>
+                                        Informations actuelles
+                                    </h6>
+                                    <ul class="list-unstyled">
+                                        <li class="mb-1">
+                                            <strong>ID :</strong> {{ acteur.id }}
+                                        </li>
+                                        <li class="mb-1">
+                                            <strong>Film actuel :</strong> {{ acteur.film.nomFilm }}
+                                        </li>
+                                        <li>
+                                            <strong>Nationalité :</strong> {{ acteur.nationalite }}
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-2">
+                                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                                        Attention
+                                    </h6>
+                                    <p class="mb-0 text-muted">
+                                        Changer le film associé déplacera cet acteur vers un autre film.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <div>
+                            <a href="{{ path('acteur_delete', {'id': acteur.id}) }}" 
+                               class="btn btn-outline-danger"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer définitivement cet acteur ?');">
+                                <i class="fas fa-trash me-2"></i> Supprimer
+                            </a>
+                        </div>
+                        <div>
+                            <a href="{{ path('acteur_show', {'id': acteur.film.id}) }}" class="btn btn-outline-secondary me-3">
+                                <i class="fas fa-times me-2"></i> Annuler
+                            </a>
+                            {{ form_widget(form.Valider, {
+                                'attr': {
+                                    'class': 'btn btn-warning btn-lg px-4'
+                                }
+                            }) }}
+                        </div>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            
+            // Form validation
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    </script>
+{% endblock %}

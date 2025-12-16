@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Cinéma App{% endblock %}
+
+{% block body %}
+    <!-- Hero Section -->
+    <div class="hero-section fade-in">
+        <div class="container">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-film me-3"></i>
+                Bienvenue au Cinéma Pro
+            </h1>
+            <p class="lead mb-4">
+                La plateforme ultime pour gérer votre collection de films et acteurs
+            </p>
+            <a href="{{ path('film_all') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-play-circle me-2"></i> Explorer la collection
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row mb-5 fade-in">
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-4 text-primary mb-3">
+                        <i class="fas fa-film"></i>
+                    </div>
+                    <h3 class="card-title">{{ films|length }}</h3>
+                    <p class="card-text">Films enregistrés</p>
+                    <a href="{{ path('film_all') }}" class="btn btn-outline-primary">
+                        Voir tous <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-4 text-success mb-3">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                    <h3 class="card-title">{{ acteurs|length }}</h3>
+                    <p class="card-text">Acteurs enregistrés</p>
+                    <a href="{{ path('acteur_ajouter') }}" class="btn btn-outline-success">
+                        Ajouter <i class="fas fa-plus ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-4 text-warning mb-3">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3 class="card-title">{{ films|length + acteurs|length }}</h3>
+                    <p class="card-text">Total d'entrées</p>
+                    <a href="{{ path('film_add') }}" class="btn btn-outline-warning">
+                        Commencer <i class="fas fa-rocket ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Recent Films (if any) -->
+    {% if films|length > 0 %}
+        <div class="card mt-5 fade-in">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-fire me-2"></i> Derniers Films
+                </h4>
+                <a href="{{ path('film_all') }}" class="btn btn-sm btn-outline-primary">
+                    Voir tout <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for film in films|slice(0, 3) %}
+                        <div class="col-md-4">
+                            <div class="film-card card h-100">
+                                {% if film.image %}
+                                    <img src="{{ asset('uploads/films/' ~ film.imageFilename) }}" class="card-img-top" alt="{{ film.nomFilm }}">
+                                {% else %}
+                                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="fas fa-film fa-3x text-white"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <h5 class="film-title">{{ film.nomFilm }}</h5>
+                                    <div class="film-meta">
+                                        <span class="badge bg-primary me-2">{{ film.genre }}</span>
+                                        <span><i class="far fa-calendar me-1"></i> {{ film.date|date('d/m/Y') }}</span>
+                                    </div>
+                                    <p class="mb-3">
+                                        <i class="fas fa-users me-1"></i>
+                                        {{ film.acteurs|length }} acteur(s)
+                                    </p>
+                                    <div class="action-buttons">
+                                        <a href="{{ path('acteur_show', {'id': film.id}) }}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> Acteurs
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="card mt-5 fade-in">
+            <div class="card-body text-center py-5">
+                <div class="display-1 text-muted mb-4">
+                    <i class="fas fa-film"></i>
+                </div>
+                <h3 class="mb-3">Aucun film trouvé</h3>
+                <p class="text-muted mb-4">
+                    Commencez par ajouter votre premier film à la collection
+                </p>
+                <a href="{{ path('film_add') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus-circle me-2"></i> Ajouter un film
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

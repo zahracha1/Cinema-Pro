@@ -1,0 +1,234 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Film | Cinéma Pro{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center fade-in">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-5 mb-2">
+                        <i class="fas fa-plus-circle text-primary me-2"></i>
+                        Nouveau Film
+                    </h1>
+                    <p class="text-muted">
+                        Remplissez les détails pour ajouter un film à votre collection
+                    </p>
+                </div>
+                <a href="{{ path('film_all') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Retour
+                </a>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i> Informations du Film
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    
+                    <div class="row g-3">
+                        <!-- Nom du Film -->
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                {{ form_widget(form.nomFilm, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.nomFilm) }}
+                                <div class="invalid-feedback">
+                                    Veuillez saisir le nom du film.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload Image -->
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                {{ form_label(form.imageFile) }}
+                                {{ form_widget(form.imageFile, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'accept': 'image/*'
+                                    }
+                                }) }}
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Formats acceptés: JPEG, PNG, JPG, GIF, WebP (max 2MB)
+                                </small>
+                                <div class="invalid-feedback">
+                                    {{ form_errors(form.imageFile) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date et Genre -->
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(form.date, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.date) }}
+                                <div class="invalid-feedback">
+                                    Veuillez sélectionner une date.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(form.genre, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(form.genre) }}
+                                <div class="invalid-feedback">
+                                    Veuillez saisir le genre du film.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preview Section -->
+                    <div class="card mt-4" id="previewCard" style="display: none;">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-eye me-2"></i> Aperçu
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    <div id="imagePreview" class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 150px;">
+                                        <i class="fas fa-film fa-2x text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-9">
+                                    <h5 id="titlePreview" class="mb-2">Titre du film</h5>
+                                    <div class="d-flex gap-3 mb-2">
+                                        <span class="badge bg-primary" id="genrePreview">Genre</span>
+                                        <span class="text-muted" id="datePreview">Date</span>
+                                    </div>
+                                    <p class="text-muted mb-0">
+                                        Cet aperçu montre comment apparaîtra votre film dans la collection.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <a href="{{ path('film_all') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i> Annuler
+                        </a>
+                        <div>
+                            {{ form_widget(form.submit, {
+                                'attr': {
+                                    'class': 'btn btn-primary btn-lg px-4'
+                                },
+                                'label': 'Enregistrer le Film'
+                            }) }}
+                        </div>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const previewCard = document.getElementById('previewCard');
+            const imagePreview = document.getElementById('imagePreview');
+            const titlePreview = document.getElementById('titlePreview');
+            const genrePreview = document.getElementById('genrePreview');
+            const datePreview = document.getElementById('datePreview');
+            
+            // Form validation
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+
+            // Real-time preview
+            const titleInput = document.querySelector('#{{ form.nomFilm.vars.id }}');
+            const imageInput = document.querySelector('#{{ form.imageFile.vars.id }}');  // Changé de form.image à form.imageFile
+            const genreInput = document.querySelector('#{{ form.genre.vars.id }}');
+            const dateInput = document.querySelector('#{{ form.date.vars.id }}');
+
+            function updatePreview() {
+                const title = titleInput.value || 'Titre du film';
+                const genre = genreInput.value || 'Genre';
+                const date = dateInput.value ? new Date(dateInput.value).toLocaleDateString('fr-FR') : 'Date';
+                
+                titlePreview.textContent = title;
+                genrePreview.textContent = genre;
+                datePreview.textContent = date;
+                
+                // Prévisualisation de l'image uploadée
+                const imageFile = imageInput.files[0];
+                if (imageFile) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded" style="height: 150px; width: 100%; object-fit: cover;" alt="Preview">`;
+                        previewCard.style.display = 'block';
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    imagePreview.innerHTML = '<i class="fas fa-film fa-2x text-white"></i>';
+                    previewCard.style.display = 'block';
+                }
+            }
+
+            // Update preview on input change
+            [titleInput, genreInput, dateInput].forEach(input => {
+                input.addEventListener('input', updatePreview);
+                input.addEventListener('change', updatePreview);
+            });
+
+            // Update preview on image file selection
+            imageInput.addEventListener('change', updatePreview);
+
+            // Initial preview if any field has value
+            if (titleInput.value || genreInput.value || dateInput.value) {
+                updatePreview();
+            }
+
+            // Auto-focus first field
+            titleInput.focus();
+        });
+    </script>
+
+    <style>
+        .form-floating > label {
+            padding-left: 1rem;
+        }
+        
+        .form-floating > .form-control:focus ~ label,
+        .form-floating > .form-control:not(:placeholder-shown) ~ label {
+            padding-left: 0.75rem;
+        }
+        
+        .was-validated .form-control:invalid,
+        .was-validated .form-control:valid {
+            background-position: right calc(0.375em + 0.75rem) center;
+        }
+    </style>
+{% endblock %}

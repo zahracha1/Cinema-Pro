@@ -1,0 +1,187 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel Acteur | Cinéma Pro{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center fade-in">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-5 mb-2">
+                        <i class="fas fa-user-plus text-success me-2"></i>
+                        Nouvel Acteur
+                    </h1>
+                    <p class="text-muted">
+                        Ajoutez un acteur et associez-le à un film
+                    </p>
+                </div>
+                <a href="{{ path('film_all') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Retour aux films
+                </a>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-edit me-2"></i> Informations de l'Acteur
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(f, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    
+                    <div class="row g-3">
+                        <!-- Nom de l'Acteur -->
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                {{ form_widget(f.nomActeur, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(f.nomActeur) }}
+                                <div class="invalid-feedback">
+                                    Veuillez saisir le nom de l'acteur.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nationalité et Âge -->
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(f.nationalite, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(f.nationalite) }}
+                                <div class="invalid-feedback">
+                                    Veuillez saisir la nationalité.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form_widget(f.age, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(f.age) }}
+                                <div class="invalid-feedback">
+                                    Veuillez saisir l'âge.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Film associé -->
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                {{ form_widget(f.film, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': ' '
+                                    }
+                                }) }}
+                                {{ form_label(f.film) }}
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Sélectionnez le film auquel cet acteur participe
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Film Preview -->
+                    <div class="card mt-4" id="filmPreview" style="display: none;">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-film me-2"></i> Film sélectionné
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-9">
+                                    <h5 id="selectedFilmTitle" class="mb-2">Aucun film sélectionné</h5>
+                                    <p class="text-muted mb-0" id="selectedFilmInfo">
+                                        L'acteur sera ajouté à ce film.
+                                    </p>
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <span class="badge bg-primary" id="selectedFilmGenre">Genre</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <a href="{{ path('film_all') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i> Annuler
+                        </a>
+                        <div>
+                            {{ form_widget(f.Valider, {
+                                'attr': {
+                                    'class': 'btn btn-success btn-lg px-4'
+                                }
+                            }) }}
+                        </div>
+                    </div>
+
+                    {{ form_end(f) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const filmSelect = document.querySelector('#{{ f.film.vars.id }}');
+            const filmPreview = document.getElementById('filmPreview');
+            const filmTitle = document.getElementById('selectedFilmTitle');
+            const filmInfo = document.getElementById('selectedFilmInfo');
+            const filmGenre = document.getElementById('selectedFilmGenre');
+
+            // Form validation
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+
+            // Film selection preview
+            filmSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                if (selectedOption.value) {
+                    const filmName = selectedOption.text;
+                    const filmId = selectedOption.value;
+                    
+                    filmTitle.textContent = filmName;
+                    filmInfo.textContent = `L'acteur sera ajouté à ce film (ID: ${filmId}).`;
+                    filmGenre.textContent = 'Film';
+                    filmPreview.style.display = 'block';
+                    
+                    // You could fetch more film info via AJAX here
+                } else {
+                    filmPreview.style.display = 'none';
+                }
+            });
+
+            // Trigger change on load if a film is already selected
+            if (filmSelect.value) {
+                filmSelect.dispatchEvent(new Event('change'));
+            }
+
+            // Auto-focus first field
+            document.querySelector('#{{ f.nomActeur.vars.id }}').focus();
+        });
+    </script>
+{% endblock %}

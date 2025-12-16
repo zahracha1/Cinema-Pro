@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profil Utilisateur - Cinéma Pro{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-user-circle me-2"></i>Profil Utilisateur
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h4 class="film-title">{{ user.email }}</h4>
+                        
+                        <div class="mb-4">
+                            <h5 class="mb-3">Rôles :</h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for role in user.roles %}
+                                    {% if role == 'ROLE_ADMIN' %}
+                                        <span class="badge bg-danger p-2">
+                                            <i class="fas fa-crown me-1"></i> Administrateur
+                                        </span>
+                                    {% elseif role == 'ROLE_USER' %}
+                                        <span class="badge bg-primary p-2">
+                                            <i class="fas fa-user me-1"></i> Utilisateur
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary p-2">{{ role }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5 class="mb-3">ID Utilisateur :</h5>
+                            <code class="bg-light p-2 rounded d-inline-block">{{ user.id }}</code>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 text-center">
+                        <div class="avatar-lg mx-auto mb-3">
+                            <div class="avatar" style="width: 120px; height: 120px; font-size: 3rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                {{ user.email|first|upper }}
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+                <div class="mt-4 border-top pt-4">
+                    <div class="action-buttons">
+                        <a href="{{ path('home') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-home me-1"></i> Retour à l'accueil
+                        </a>
+                        <a href="{{ path('app_login') }}" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt me-1"></i> Se déconnecter
+                        </a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('admin_dashboard') }}" class="btn btn-warning">
+                                <i class="fas fa-chart-line me-1"></i> Dashboard Admin
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

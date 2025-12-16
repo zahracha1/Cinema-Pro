@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Admin - Cinéma Pro{% endblock %}
+
+{% block body %}
+<div class="hero-section mb-5" style="background: linear-gradient(135deg, #8b0000 0%, #2c3e50 100%);">
+    <h1>PANEL ADMINISTRATEUR</h1>
+    <p class="lead">Gestion complète de la plateforme Cinéma Pro</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h1 class="display-4">4</h1>
+                <p class="mb-0">Films</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h1 class="display-4">5</h1>
+                <p class="mb-0">Acteurs</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h1 class="display-4">2</h1>
+                <p class="mb-0">Utilisateurs</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h1 class="display-4">1</h1>
+                <p class="mb-0">Administrateurs</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Actions Administrateur</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{{ path('film_all') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-film me-2"></i> Gérer tous les films
+                    </a>
+                    <a href="{{ path('film_add') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-plus me-2"></i> Ajouter un film
+                    </a>
+                    <a href="{{ path('acteur_ajouter') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-user-plus me-2"></i> Gérer les acteurs
+                    </a>
+                    <a href="{{ path('app_registration') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-user-shield me-2"></i> Créer un compte admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Statistiques</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <strong>Utilisateur connecté :</strong> {{ app.user.email }}
+                    </li>
+                    <li class="mb-2">
+                        <strong>Rôle :</strong> 
+                        <span class="badge bg-danger">Administrateur</span>
+                    </li>
+                    <li class="mb-2">
+                        <strong>Dernière connexion :</strong> Aujourd'hui
+                    </li>
+                    <li>
+                        <strong>Accès complets :</strong> Oui
+                    </li>
+                </ul>
+                
+                <div class="mt-4">
+                    <a href="{{ path('home') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-home me-1"></i> Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
